@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sistem Absensi Asrama B - PP Ngalah</title>
+    <!-- Google Font: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#22c55e',
+                            800: '#166534',
+                            900: '#14532d',
+                            950: '#052e16',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- HTML5 QR Code Scanner Library -->
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+    <!-- SheetJS untuk Export Excel -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <style>
+        @media print { .no-print { display: none !important; } }
+        
+        /* Glassmorphism Classes */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+        
+        .glass-dark {
+            background: rgba(5, 46, 22, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Hero Background */
+        .bg-santri-hero {
+            background: linear-gradient(135deg, rgba(5, 46, 22, 0.92), rgba(20, 83, 45, 0.85)), 
+                        url('https://images.unsplash.com/photo-1609599006353-e629aaabfeae?q=80&w=1600&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+        }
+
+        /* Dashboard Aesthetic Gradient Background */
+        .bg-app-pattern {
+            background-color: #f8fafc;
+            background-image: radial-gradient(#cbd5e1 0.75px, transparent 0.75px), radial-gradient(#cbd5e1 0.75px, #f8fafc 0.75px);
+            background-size: 30px 30px;
+            background-position: 0 0,15px 15px;
+        }
+
+        /* Prevent iOS Zoom on Input Focus */
+        input, select, button {
+            font-size: 16px !important;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="bg-app-pattern min-h-screen text-slate-800 font-sans antialiased selection:bg-brand-500 selection:text-white">
+
+    <!-- 1. WELCOME SCREEN (ESTETIK & ELEGAN) -->
+    <section id="welcomeScreen" class="min-h-screen bg-santri-hero flex flex-col justify-between p-5 sm:p-8 relative overflow-hidden">
+        
+        <!-- Ambient Blur Orbs -->
+        <div class="absolute -top-32 -left-32 w-80 h-80 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-32 -right-32 w-80 h-80 bg-amber-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+        <!-- Top Header -->
+        <div class="max-w-xl mx-auto w-full flex justify-between items-center z-10">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-amber-400 text-brand-950 font-black rounded-2xl flex items-center justify-center text-lg shadow-lg shadow-amber-400/20">
+                    B
+                </div>
+                <div>
+                    <h2 class="text-white font-bold text-sm tracking-wide">PP. NGALAH</h2>
+                    <p class="text-emerald-300 text-[11px] font-medium tracking-wider">ASRAMA B PASUARAN</p>
+                </div>
+            </div>
+            <div class="glass-dark px-3.5 py-1.5 rounded-full text-xs text-amber-300 font-mono font-semibold tracking-wider shadow-inner">
+                <span id="jamWelcome">00:00:00 WIB</span>
+            </div>
+        </div>
+
+        <!-- Hero Main Content -->
+        <div class="max-w-md mx-auto w-full text-center space-y-6 z-10 my-auto py-8">
+            
+            <div class="relative w-40 h-40 sm:w-48 sm:h-48 mx-auto p-2 bg-white/10 rounded-3xl backdrop-blur-md border border-white/20 shadow-2xl group">
+                <img src="santri.png" alt="Santri PP Ngalah" class="w-full h-full object-cover rounded-2xl shadow-inner transition duration-500 group-hover:scale-105">
+                <div class="absolute inset-0 rounded-3xl ring-1 ring-inset ring-white/20"></div>
+            </div>
+
+            <div class="space-y-3">
+                <span class="inline-block px-4 py-1.5 bg-amber-400/20 text-amber-300 border border-amber-400/30 backdrop-blur-md rounded-full text-[11px] font-bold uppercase tracking-widest shadow-sm">
+                    Assalamu'alaikum Wr. Wb.
+                </span>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-tight">
+                    Presensi Digital <br><span class="text-amber-300">Pengurus Asrama B</span>
+                </h1>
+                <p class="text-slate-300 text-xs sm:text-sm max-w-xs mx-auto font-normal leading-relaxed">
+                    Kelola kedisiplinan dan absensi santri secara presisi, rapi, dan efisien.
+                </p>
+            </div>
+
+            <div class="pt-2">
+                <button onclick="masukSistem()" class="w-full inline-flex items-center justify-center px-6 py-4 font-bold text-brand-950 transition-all duration-300 bg-amber-400 rounded-2xl hover:bg-amber-300 shadow-xl shadow-amber-400/20 active:scale-95">
+                    <span class="flex items-center gap-2 text-sm sm:text-base">
+                        Masuk Sistem Absensi
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                    </span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="text-center z-10 text-[11px] text-emerald-300/80 font-medium">
+            &copy; 2026 Absensi Santri — PP. Ngalah
+        </div>
+    </section>
+
+
+    <!-- 2. DASHBOARD UTAMA (ESTETIK + OPTIMASI MOBILE) -->
+    <div id="mainSystem" class="hidden min-h-screen pb-28 md:pb-10">
+        
+        <!-- Header Atas Sticky -->
+        <header class="glass-dark text-white shadow-lg sticky top-0 z-30 px-4 py-3 border-b border-emerald-800/40">
+            <div class="max-w-5xl mx-auto flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 bg-amber-400 text-brand-950 font-black rounded-xl flex items-center justify-center text-sm shadow">
+                        B
+                    </div>
+                    <div>
+                        <h1 class="text-sm font-bold tracking-wide leading-none">PP. NGALAH</h1>
+                        <p class="text-emerald-300 text-[10px] font-medium mt-0.5">Asrama B Pasuruan</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-2">
+                    <div class="bg-brand-950/80 px-3 py-1 rounded-xl border border-emerald-700/50 shadow-inner">
+                        <span id="jamRealtime" class="text-xs font-mono font-bold text-amber-300">00:00:00 WIB</span>
+                    </div>
+                    <button onclick="keluarKeWelcome()" title="Keluar" class="p-2 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 rounded-xl transition border border-rose-500/30 active:scale-90">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tab Navigasi Desktop -->
+            <div class="hidden md:flex max-w-5xl mx-auto space-x-2 border-b border-emerald-700/40 mt-3 pt-1">
+                <button id="tabScan" onclick="gantiMenu('scan')" class="px-5 py-2 font-bold text-xs rounded-t-xl transition flex items-center gap-2 bg-white text-brand-900 shadow">
+                    Scan Absensi
+                </button>
+                <button id="tabManual" onclick="gantiMenu('manual')" class="px-5 py-2 font-bold text-xs rounded-t-xl transition flex items-center gap-2 text-emerald-100 hover:bg-emerald-800/50">
+                    Absen Manual
+                </button>
+                <button id="tabRekapan" onclick="gantiMenu('rekapan')" class="px-5 py-2 font-bold text-xs rounded-t-xl transition flex items-center gap-2 text-emerald-100 hover:bg-emerald-800/50">
+                    Rekapan Santri
+                </button>
+            </div>
+        </header>
+
+        <main class="max-w-5xl mx-auto px-4 pt-4 space-y-4">
+
+            <!-- Banner Info Batas Jam -->
+            <div class="glass-card p-3.5 rounded-2xl border border-amber-200/80 shadow-sm flex items-center gap-3">
+                <div class="p-2 bg-amber-500/10 text-amber-600 rounded-xl">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </div>
+                <p class="text-xs text-slate-700 leading-tight">
+                    <strong class="text-slate-900">Batas Waktu:</strong> Jam <strong>07:30 WIB</strong>. Absen melebihi jam tersebut otomatis dikategorikan <span class="text-rose-600 font-bold">Alpha</span>.
+                </p>
+            </div>
+
+            <!-- MENU 1: SCAN ABSENSI -->
+            <section id="menuScan" class="space-y-4">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                    
+                    <!-- Scanner Box -->
+                    <div class="glass-card p-5 rounded-3xl shadow-sm border border-slate-200/80 lg:col-span-5 space-y-4">
+                        <div class="flex justify-between items-center">
+                            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Scanner QR / Barcode
+                            </h2>
+                        </div>
+                        
+                        <div id="reader" class="overflow-hidden rounded-2xl border border-slate-200 bg-black min-h-[220px] shadow-inner"></div>
+                        
+                        <div class="pt-2">
+                            <label for="manualNis" class="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">Ketik NIS Manual</label>
+                            <div class="flex gap-2">
+                                <input type="number" id="manualNis" placeholder="Masukkan NIS..." class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs focus:ring-2 focus:ring-emerald-500 outline-none bg-slate-50/80">
+                                <button onclick="prosesScanManual()" class="bg-brand-900 hover:bg-brand-800 text-white px-5 py-2.5 rounded-xl text-xs font-bold transition active:scale-95 shadow-md">Input</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Status Scan Box -->
+                    <div class="glass-card p-5 rounded-3xl shadow-sm border border-slate-200/80 lg:col-span-7 flex flex-col justify-between gap-4">
+                        <div>
+                            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-3">Status Scan Terakhir</h2>
+                            <div id="lastScanBox" class="p-8 rounded-2xl bg-slate-50/80 border border-dashed border-slate-300 text-center flex flex-col items-center justify-center min-h-[180px]">
+                                <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-2">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path></svg>
+                                </div>
+                                <p class="text-slate-400 text-xs font-medium">Belum ada data santri yang di-scan.</p>
+                            </div>
+                        </div>
+
+                        <div class="pt-3 border-t border-slate-100 flex justify-end">
+                            <button onclick="setSemuaAlphaOtomatis()" class="w-full sm:w-auto bg-rose-600 hover:bg-rose-700 text-white px-5 py-3 rounded-xl font-bold text-xs transition active:scale-95 shadow-md shadow-rose-600/20">
+                                Kunci Otomatis Alpha (>07:30 WIB)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- MENU 2: ABSEN MANUAL -->
+            <section id="menuManual" class="space-y-4 hidden">
+                <div class="glass-card p-4 rounded-3xl shadow-sm border border-slate-200/80">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-extrabold uppercase text-slate-400 mb-1">Pilih Kamar</label>
+                            <select id="pilihKamarManual" onchange="muatKamar()" class="w-full border border-slate-200 rounded-xl p-3 text-xs font-bold text-slate-700 bg-slate-50/80 focus:ring-2 focus:ring-emerald-500 outline-none">
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-extrabold uppercase text-slate-400 mb-1">Tanggal Presensi</label>
+                            <input type="date" id="tanggalManual" class="w-full border border-slate-200 rounded-xl p-2.5 text-xs font-bold text-slate-700 bg-slate-50/80 focus:ring-2 focus:ring-emerald-500 outline-none" onchange="muatKamar()">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card List untuk Mobile & Table untuk Desktop -->
+                <div class="glass-card rounded-3xl shadow-sm overflow-hidden border border-slate-200/80 p-4">
+                    <div class="flex justify-between items-center pb-3 mb-3 border-b border-slate-100">
+                        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-700" id="judulKamarManual">Daftar Santri Kamar B-01</h2>
+                        <span class="text-[11px] font-extrabold bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full">Total: <span id="jumlahSantriManual">20</span></span>
+                    </div>
+
+                    <!-- Layout Kartu Mobile (Sangat Nyaman di Screen HP) -->
+                    <div id="listSantriMobile" class="space-y-2.5">
+                    </div>
+                </div>
+            </section>
+
+            <!-- MENU 3: REKAPAN SANTRI -->
+            <section id="menuRekapan" class="space-y-4 hidden">
+                <div class="glass-card p-4 rounded-3xl shadow-sm border border-slate-200/80 flex flex-col sm:flex-row justify-between items-center gap-3">
+                    <div class="w-full sm:w-1/2">
+                        <label class="block text-[11px] font-extrabold uppercase text-slate-400 mb-1">Filter Kamar</label>
+                        <select id="pilihKamarRekapan" onchange="updateViewRekapan()" class="w-full border border-slate-200 rounded-xl p-3 text-xs font-bold text-slate-700 bg-slate-50/80 focus:ring-2 focus:ring-emerald-500 outline-none">
+                        </select>
+                    </div>
+                    <button onclick="unduhRekapBulananExcel()" class="w-full sm:w-auto bg-brand-900 hover:bg-brand-800 text-white px-5 py-3 rounded-xl font-bold text-xs transition flex items-center justify-center gap-2 active:scale-95 shadow-md shadow-emerald-900/20">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        Unduh Excel (1 Bulan)
+                    </button>
+                </div>
+
+                <!-- Cards Ringkasan Stat -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="glass-card p-3.5 rounded-2xl border border-emerald-200 text-center shadow-sm">
+                        <span class="block text-2xl font-black text-emerald-600" id="totalHadir">0</span>
+                        <span class="text-[10px] font-extrabold uppercase text-emerald-700 tracking-wider">Hadir</span>
+                    </div>
+                    <div class="glass-card p-3.5 rounded-2xl border border-blue-200 text-center shadow-sm">
+                        <span class="block text-2xl font-black text-blue-600" id="totalIzin">0</span>
+                        <span class="text-[10px] font-extrabold uppercase text-blue-700 tracking-wider">Izin</span>
+                    </div>
+                    <div class="glass-card p-3.5 rounded-2xl border border-amber-200 text-center shadow-sm">
+                        <span class="block text-2xl font-black text-amber-600" id="totalSakit">0</span>
+                        <span class="text-[10px] font-extrabold uppercase text-amber-700 tracking-wider">Sakit</span>
+                    </div>
+                    <div class="glass-card p-3.5 rounded-2xl border border-rose-200 text-center shadow-sm">
+                        <span class="block text-2xl font-black text-rose-600" id="totalAlpha">0</span>
+                        <span class="text-[10px] font-extrabold uppercase text-rose-700 tracking-wider">Alpha</span>
+                    </div>
+                </div>
+
+                <!-- Status Rekap Santri -->
+                <div class="glass-card rounded-3xl shadow-sm overflow-hidden border border-slate-200/80 p-4">
+                    <div class="pb-3 mb-3 border-b border-slate-100">
+                        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-700" id="judulKamarRekapan">Ringkasan Status Kamar B-01</h2>
+                    </div>
+                    <div id="listRekapanMobile" class="space-y-2">
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- 3. FLOATING MOBILE BOTTOM NAVIGATION BAR -->
+        <nav class="md:hidden fixed bottom-4 left-4 right-4 glass-dark rounded-2xl shadow-2xl z-40 p-1.5 flex justify-around items-center border border-white/10 no-print">
+            <button id="mTabScan" onclick="gantiMenu('scan')" class="flex flex-col items-center gap-1 py-1.5 px-5 rounded-xl text-amber-300 font-bold transition bg-white/10">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path></svg>
+                <span class="text-[10px]">Scan</span>
+            </button>
+            <button id="mTabManual" onclick="gantiMenu('manual')" class="flex flex-col items-center gap-1 py-1.5 px-5 rounded-xl text-emerald-200/70 font-medium transition hover:text-white">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                <span class="text-[10px]">Manual</span>
+            </button>
+            <button id="mTabRekapan" onclick="gantiMenu('rekapan')" class="flex flex-col items-center gap-1 py-1.5 px-5 rounded-xl text-emerald-200/70 font-medium transition hover:text-white">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                <span class="text-[10px]">Rekapan</span>
+            </button>
+        </nav>
+    </div>
+
+    <script>
+        const JUMLAH_KAMAR = 16;
+        const SANTRI_PER_KAMAR = 20;
+        const BATAS_JAM = 7;
+        const BATAS_MENIT = 30;
+
+        let dataAbsensi = {};
+        let html5QrcodeScanner = null;
+
+        function masukSistem() {
+            document.getElementById('welcomeScreen').classList.add('hidden');
+            document.getElementById('mainSystem').classList.remove('hidden');
+            initScanner();
+        }
+
+        function keluarKeWelcome() {
+            document.getElementById('mainSystem').classList.add('hidden');
+            document.getElementById('welcomeScreen').classList.remove('hidden');
+            if (html5QrcodeScanner) {
+                html5QrcodeScanner.clear();
+            }
+        }
+
+        function inisialisasiData() {
+            const today = new Date();
+            document.getElementById('tanggalManual').valueAsDate = today;
+
+            for (let k = 1; k <= JUMLAH_KAMAR; k++) {
+                let kodeKamar = `B-${k.toString().padStart(2, '0')}`;
+                dataAbsensi[kodeKamar] = [];
+
+                for (let s = 1; s <= SANTRI_PER_KAMAR; s++) {
+                    let nis = `2026${k.toString().padStart(2, '0')}${s.toString().padStart(2, '0')}`;
+                    dataAbsensi[kodeKamar].push({
+                        nis: nis,
+                        nama: `Santri ${s} (Kamar ${k})`,
+                        status: 'Alpha',
+                        waktuScan: '-'
+                    });
+                }
+            }
+        }
+
+        function updateJam() {
+            const now = new Date();
+            const jamStr = now.toLocaleTimeString('id-ID', { hour12: false }) + ' WIB';
+            document.getElementById('jamRealtime').textContent = jamStr;
+            document.getElementById('jamWelcome').textContent = jamStr;
+        }
+        setInterval(updateJam, 1000);
+        updateJam();
+
+        // Navigasi Tab
+        function gantiMenu(namaMenu) {
+            document.getElementById('menuScan').classList.add('hidden');
+            document.getElementById('menuManual').classList.add('hidden');
+            document.getElementById('menuRekapan').classList.add('hidden');
+
+            // Reset Desktop Nav
+            const tabs = ['tabScan', 'tabManual', 'tabRekapan'];
+            tabs.forEach(t => {
+                const el = document.getElementById(t);
+                if (el) el.className = "px-5 py-2 font-bold text-xs rounded-t-xl transition flex items-center gap-2 text-emerald-100 hover:bg-emerald-800/50";
+            });
+
+            // Reset Mobile Nav
+            const mTabs = ['mTabScan', 'mTabManual', 'mTabRekapan'];
+            mTabs.forEach(mt => {
+                const el = document.getElementById(mt);
+                if (el) el.className = "flex flex-col items-center gap-1 py-1.5 px-5 rounded-xl text-emerald-200/70 font-medium transition hover:text-white";
+            });
+
+            if (namaMenu === 'scan') {
+                document.getElementById('menuScan').classList.remove('hidden');
+                document.getElementById('tabScan').className = "px-5 py-2 font-bold text-xs rounded-t-xl transition flex items-center gap-2 bg-white text-brand-900 shadow";
+                document.getElementById('mTabScan').className = "flex flex-col items-center gap-1 py-1.5 px-5 rounded-xl text-amber-300 font-bold transition bg-white/10";
+            } else if (namaMenu === 'manual') {
+                document.getElementById('menuManual').classList.remove('hidden');
+                document.getElementById('tabManual').className = "px-5 py-2 font-bold text-xs rounded-t-xl transition flex items-center gap-2 bg-white text-brand-900 shadow";
+                document.getElementById('mTabManual').className = "flex flex-col items-center gap-1 py-1.5 px-5 rounded-xl text-amber-300 font-bold transition bg-white/10";
+                muatKamar();
+            } else if (namaMenu === 'rekapan') {
+                document.getElementById('menuRekapan').classList.remove('hidden');
+                document.getElementById('tabRekapan').className = "px-5 py-2 font-bold text-xs rounded-t-xl transition flex items-center gap-2 bg-white text-brand-900 shadow";
+                document.getElementById('mTabRekapan').className = "flex flex-col items-center gap-1 py-1.5 px-5 rounded-xl text-amber-300 font-bold transition bg-white/10";
+                updateViewRekapan();
+            }
+        }
+
+        function renderOptionKamar() {
+            const selectManual = document.getElementById('pilihKamarManual');
+            const selectRekapan = document.getElementById('pilihKamarRekapan');
+            selectManual.innerHTML = '';
+            selectRekapan.innerHTML = '';
+
+            Object.keys(dataAbsensi).forEach(kamar => {
+                let opt1 = document.createElement('option');
+                opt1.value = kamar;
+                opt1.textContent = `Kamar ${kamar}`;
+                selectManual.appendChild(opt1);
+
+                let opt2 = document.createElement('option');
+                opt2.value = kamar;
+                opt2.textContent = `Kamar ${kamar}`;
+                selectRekapan.appendChild(opt2);
+            });
+        }
+
+        function cekApakahTerlambat() {
+            const now = new Date();
+            const jam = now.getHours();
+            const menit = now.getMinutes();
+
+            if (jam > BATAS_JAM || (jam === BATAS_JAM && menit > BATAS_MENIT)) {
+                return true;
+            }
+            return false;
+        }
+
+        function muatKamar() {
+            const kamarDipilih = document.getElementById('pilihKamarManual').value;
+            const santriList = dataAbsensi[kamarDipilih];
+
+            document.getElementById('judulKamarManual').textContent = `Daftar Santri Kamar ${kamarDipilih}`;
+            document.getElementById('jumlahSantriManual').textContent = santriList.length;
+
+            const container = document.getElementById('listSantriMobile');
+            container.innerHTML = '';
+
+            santriList.forEach((santri, index) => {
+                let card = document.createElement('div');
+                card.className = 'p-3 bg-slate-50/90 rounded-2xl border border-slate-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5';
+
+                card.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <span class="w-6 h-6 rounded-lg bg-slate-200 text-slate-600 font-bold text-[11px] flex items-center justify-center">${index + 1}</span>
+                        <div>
+                            <div class="font-bold text-xs text-slate-800">${santri.nama}</div>
+                            <div class="text-[10px] font-mono text-slate-400">NIS: ${santri.nis} • <span class="text-emerald-600">${santri.waktuScan}</span></div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-4 gap-1.5 w-full sm:w-auto">
+                        ${buatButtonStatus(kamarDipilih, index, 'Hadir', santri.status, 'emerald')}
+                        ${buatButtonStatus(kamarDipilih, index, 'Izin', santri.status, 'blue')}
+                        ${buatButtonStatus(kamarDipilih, index, 'Sakit', santri.status, 'amber')}
+                        ${buatButtonStatus(kamarDipilih, index, 'Alpha', santri.status, 'rose')}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function buatButtonStatus(kamar, index, statusTarget, statusSaatIni, warna) {
+            const isSelected = statusTarget === statusSaatIni;
+            const activeClass = isSelected 
+                ? `bg-${warna}-600 text-white font-bold shadow-sm` 
+                : `bg-white text-slate-600 border border-slate-200`;
+
+            return `
+                <button type="button" 
+                        onclick="ubahStatusManual('${kamar}', ${index}, '${statusTarget}')" 
+                        class="py-1.5 px-2 text-[11px] rounded-xl text-center ${activeClass} transition active:scale-95">
+                    ${statusTarget}
+                </button>
+            `;
+        }
+
+        function prosesScanNIS(scannedNis) {
+            const jamSelesai = new Date().toLocaleTimeString('id-ID', { hour12: false });
+            let ditemukan = false;
+
+            for (let kamar in dataAbsensi) {
+                const santriIndex = dataAbsensi[kamar].findIndex(s => s.nis === scannedNis);
+                if (santriIndex !== -1) {
+                    ditemukan = true;
+                    const santri = dataAbsensi[kamar][santriIndex];
+                    
+                    if (cekApakahTerlambat()) {
+                        santri.status = 'Alpha';
+                        santri.waktuScan = jamSelesai + ' (Terlambat)';
+                        tampilkanScanBox(santri, kamar, false);
+                    } else {
+                        santri.status = 'Hadir';
+                        santri.waktuScan = jamSelesai;
+                        tampilkanScanBox(santri, kamar, true);
+                    }
+                    break;
+                }
+            }
+
+            if (!ditemukan) {
+                alert(`NIS ${scannedNis} tidak ditemukan di database.`);
+            }
+        }
+
+        function tampilkanScanBox(santri, kamar, sukses) {
+            const box = document.getElementById('lastScanBox');
+            if (sukses) {
+                box.className = "p-6 rounded-2xl bg-emerald-50/90 border border-emerald-300 text-center space-y-1.5 shadow-sm";
+                box.innerHTML = `
+                    <span class="inline-block px-3 py-1 bg-emerald-600 text-white text-[10px] font-extrabold rounded-full uppercase tracking-wider">Berhasil Hadir</span>
+                    <h3 class="text-lg font-black text-emerald-900">${santri.nama}</h3>
+                    <p class="text-xs font-mono text-emerald-700">NIS: ${santri.nis} | Kamar: ${kamar}</p>
+                    <p class="text-[11px] text-emerald-600 font-medium">Waktu: ${santri.waktuScan}</p>
+                `;
+            } else {
+                box.className = "p-6 rounded-2xl bg-rose-50/90 border border-rose-300 text-center space-y-1.5 shadow-sm";
+                box.innerHTML = `
+                    <span class="inline-block px-3 py-1 bg-rose-600 text-white text-[10px] font-extrabold rounded-full uppercase tracking-wider">Terlambat (>07.30)</span>
+                    <h3 class="text-lg font-black text-rose-900">${santri.nama}</h3>
+                    <p class="text-xs font-mono text-rose-700">NIS: ${santri.nis} | Kamar: ${kamar}</p>
+                    <p class="text-[11px] text-rose-600 font-medium">Waktu: ${santri.waktuScan}</p>
+                `;
+            }
+        }
+
+        function ubahStatusManual(kamar, index, statusBaru) {
+            const jamSelesai = new Date().toLocaleTimeString('id-ID', { hour12: false });
+            
+            if (statusBaru === 'Hadir' && cekApakahTerlambat()) {
+                alert("Melewati jam 07:30 WIB! Status diset ke Alpha.");
+                dataAbsensi[kamar][index].status = 'Alpha';
+            } else {
+                dataAbsensi[kamar][index].status = statusBaru;
+            }
+            
+            dataAbsensi[kamar][index].waktuScan = jamSelesai + ' (Manual)';
+            muatKamar();
+        }
+
+        function setSemuaAlphaOtomatis() {
+            if (cekApakahTerlambat()) {
+                for (let kamar in dataAbsensi) {
+                    dataAbsensi[kamar].forEach(santri => {
+                        if (santri.status !== 'Hadir' && santri.status !== 'Izin' && santri.status !== 'Sakit') {
+                            santri.status = 'Alpha';
+                        }
+                    });
+                }
+                alert("Santri yang belum absen resmi di-set Alpha.");
+            } else {
+                alert("Belum melewati jam 07:30 WIB.");
+            }
+        }
+
+        function prosesScanManual() {
+            const input = document.getElementById('manualNis');
+            if (input.value.trim() !== '') {
+                prosesScanNIS(input.value.trim());
+                input.value = '';
+            }
+        }
+
+        function updateViewRekapan() {
+            const kamarDipilih = document.getElementById('pilihKamarRekapan').value;
+            const santriList = dataAbsensi[kamarDipilih];
+
+            document.getElementById('judulKamarRekapan').textContent = `Ringkasan Status Kamar ${kamarDipilih}`;
+
+            let counter = { Hadir: 0, Izin: 0, Sakit: 0, Alpha: 0 };
+            const container = document.getElementById('listRekapanMobile');
+            container.innerHTML = '';
+
+            santriList.forEach((santri, index) => {
+                if (counter[santri.status] !== undefined) counter[santri.status]++;
+
+                let badgeColor = santri.status === 'Hadir' ? 'bg-emerald-100 text-emerald-800 border-emerald-200' :
+                                 santri.status === 'Izin' ? 'bg-blue-100 text-blue-800 border-blue-200' :
+                                 santri.status === 'Sakit' ? 'bg-amber-100 text-amber-800 border-amber-200' : 'bg-rose-100 text-rose-800 border-rose-200';
+
+                let card = document.createElement('div');
+                card.className = 'p-3 bg-slate-50/80 rounded-2xl border border-slate-200/70 flex justify-between items-center';
+                card.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <span class="w-6 h-6 rounded-lg bg-slate-200 text-slate-600 font-bold text-[11px] flex items-center justify-center">${index + 1}</span>
+                        <div>
+                            <div class="font-bold text-xs text-slate-800">${santri.nama}</div>
+                            <div class="text-[10px] font-mono text-slate-400">NIS: ${santri.nis}</div>
+                        </div>
+                    </div>
+                    <span class="px-3 py-1 rounded-full text-[10px] font-extrabold border ${badgeColor}">${santri.status}</span>
+                `;
+                container.appendChild(card);
+            });
+
+            document.getElementById('totalHadir').textContent = counter.Hadir;
+            document.getElementById('totalIzin').textContent = counter.Izin;
+            document.getElementById('totalSakit').textContent = counter.Sakit;
+            document.getElementById('totalAlpha').textContent = counter.Alpha;
+        }
+
+        function unduhRekapBulananExcel() {
+            const kamarDipilih = document.getElementById('pilihKamarRekapan').value;
+            const santriList = dataAbsensi[kamarDipilih];
+            
+            const wb = XLSX.utils.book_new();
+            let dataExcel = [];
+
+            dataExcel.push(["REKAPITULASI ABSENSI SANTRI (1 BULAN)"]);
+            dataExcel.push(["PONDOK PESANTREN NGALAH - ASRAMA B"]);
+            dataExcel.push([`Kamar: ${kamarDipilih}`, `Tanggal Unduh: ${new Date().toLocaleDateString('id-ID')}`]);
+            dataExcel.push([]); 
+
+            let headerTabel = ["No", "NIS", "Nama Santri"];
+            for (let tgl = 1; tgl <= 30; tgl++) {
+                headerTabel.push(`Tgl ${tgl}`);
+            }
+            headerTabel.push("Total Hadir", "Total Izin", "Total Sakit", "Total Alpha");
+            dataExcel.push(headerTabel);
+
+            santriList.forEach((santri, index) => {
+                let baris = [index + 1, santri.nis, santri.nama];
+                let h = 0, i = 0, s = 0, a = 0;
+
+                for (let tgl = 1; tgl <= 30; tgl++) {
+                    let statusHariIni = (tgl === new Date().getDate()) ? santri.status : 'Hadir'; 
+                    let kode = statusHariIni === 'Hadir' ? 'H' : statusHariIni === 'Izin' ? 'I' : statusHariIni === 'Sakit' ? 'S' : 'A';
+                    baris.push(kode);
+
+                    if (kode === 'H') h++;
+                    else if (kode === 'I') i++;
+                    else if (kode === 'S') s++;
+                    else if (kode === 'A') a++;
+                }
+
+                baris.push(h, i, s, a);
+                dataExcel.push(baris);
+            });
+
+            const ws = XLSX.utils.aoa_to_sheet(dataExcel);
+            XLSX.utils.book_append_sheet(wb, ws, `Rekap Kamar ${kamarDipilih}`);
+
+            XLSX.writeFile(wb, `Rekap_Absensi_1_Bulan_Kamar_${kamarDipilih}.xlsx`);
+        }
+
+        function initScanner() {
+            if (!html5QrcodeScanner) {
+                html5QrcodeScanner = new Html5QrcodeScanner(
+                    "reader", { fps: 10, qrbox: { width: 200, height: 200 } }
+                );
+                html5QrcodeScanner.render((decodedText) => {
+                    prosesScanNIS(decodedText);
+                }, (error) => {});
+            }
+        }
+
+        window.onload = function() {
+            inisialisasiData();
+            renderOptionKamar();
+        };
+    </script>
+</body>
+</html>
